@@ -175,19 +175,19 @@
     "beta": 0.111,
     "delta_minus": 0.032,
     "delta_plus": 0.063,
-    "delta_plus_se": null,
+    "delta_plus_se": 0.0,
     "dist": "t",
     "gamma": 0.0,
     "gjr": 0,
     "label": "monthly GARCH-X, to 2019",
-    "llf": 167.82,
+    "llf": 167.67,
     "ma12": 1,
     "n": 276,
     "omega": 0.0189,
     "p": 2,
     "pers": 0.1531,
     "pers_quarterly": 0.004,
-    "pers_se": 0.0004,
+    "pers_se": 0.0006,
     "phi": [
      1.167,
      -0.171
@@ -196,7 +196,7 @@
     "r": 0.06,
     "r_ci": [
      0.059,
-     0.06
+     0.061
     ],
     "r_se": 0.0
    },

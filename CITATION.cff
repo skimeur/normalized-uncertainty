@@ -10,8 +10,8 @@ authors:
     email: eric.vansteenberghe@banque-france.fr
     orcid: "https://orcid.org/0009-0004-4566-4043"
 repository-code: "https://github.com/skimeur/normalized-uncertainty"
-version: "1.0.0"
-date-released: "2026-09-28"
+version: "1.1.0"
+date-released: "2026-12-01"
 license: MIT
 keywords:
   - inflation uncertainty

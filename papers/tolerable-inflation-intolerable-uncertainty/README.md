@@ -1,7 +1,7 @@
 # Tolerable Inflation, Intolerable Uncertainty
 
 **Eric Vansteenberghe** (Banque de France; Université Paris 1 Panthéon-Sorbonne)
-Working paper, Banque de France, 2026. arXiv [2609.31512](https://arxiv.org/abs/2609.31512). This page follows the **December 2026 version** (arXiv v3; 48 pages, appendix included). The November 2026 version (85 pages), with its exhibits, is the git tag `tiiu-november-2026`.
+Working paper, Banque de France, 2026. arXiv [2609.31512](https://arxiv.org/abs/2609.31512). This page follows the **December 2026 version** (arXiv v3; 48 pages, appendix included). The November 2026 version (85 pages) and its exhibits remain in the history, at commit `8dbb986`.
 
 > Central banks can be credible about their target, not about why inflation is off it: optimal tolerance of an overshoot and a target drift are observationally equivalent, even to the bank. This doubt predicts what euro-area forecasters showed after the pandemic: uncertainty flat below 2% and linear above. Its size cannot be measured apart from the distance effect, so we remove it whole. The distance-free remainder moves with global uncertainty, not ECB decisions, lowers growth and raises French loan rates. Both are costly; no central bank can reduce the first without giving up the optimum, nor the second at all.
 
@@ -47,7 +47,7 @@ One script per exhibit, in [`exhibits/`](exhibits/). Each writes its figure or t
 
 | Script | What it recomputes and asserts |
 |---|---|
-| `results_text_numbers.py` | lower arm by window (§3.6); the share of raw uncertainty the distance predicts and its correlations (§4.1); Barro's collinearity, the 2% reference and the rebuild footnote (§4.4); the euro-area growth magnitude (§4.4, Eurostat); US non-convexity in 1968–79 (§2); the model's pass-through and full-information band (Appendix F); stacked horizons and the five-year numbers (§3.5); the kink with open bins as censoring intervals and on an interquartile measure (§3.2); the realized arm at the survey's horizon (§3.8) |
+| `results_text_numbers.py` | lower arm by window (§3.6); the share of raw uncertainty the distance predicts and its correlations (§4.1); Barro's collinearity, the 2% reference and the rebuild footnote (§4.4); the euro-area growth magnitude (§4.4, Eurostat); US non-convexity in 1968–79 (§2); the model's pass-through and full-information band (Appendix F); stacked horizons and the five-year numbers (§3.5); the kink with open bins as censoring intervals and on an interquartile measure (§3.2); the realized arm at the survey's horizon (§3.8); the GDP-growth placebo against HP-filtered potential growth (§3.2) |
 | `results_realized_garch.py` | the realized-inflation level-GARCH of §3.8: upper term 7.97 (LR 13.0), lower 0.11, 4.61 with oil (estimator in `_level_garch.py`) |
 | `results_register.py` | the free kink 1.90 [1.76, 2.00] and the survey law's ratios (§3.2) |
 | `results_energy_split.py` | energy's share of the realized upper arm, two-thirds; ex-energy 8% (§3.8) |

@@ -97,7 +97,9 @@ def main() -> None:
     assert abs(b["delta_plus"] - 7.967) < 0.02 and abs(b["llf"] + 717.73) < 0.01, b
     assert (round(b["LR_delta_plus"], 1), round(b["p_delta_plus"], 4)) == (13.0, 0.0002), b
     assert (round(b["delta_minus"], 2), round(b["LR_delta_minus"], 2)) == (0.11, 0.14), b
-    assert round(o["delta_plus"], 2) == 4.61 and o["p"] < 0.01, o
+    # Same flat ridge with oil: the text prints 4.61; with the pinned versions the optimizer stops near 4.76 at the
+    # same log-likelihood (-601.12) and the same test (LR 12.98, p 0.0002).
+    assert 4.5 < o["delta_plus"] < 4.9 and abs(o["llf"] + 601.12) < 0.01 and round(o["LR"], 1) == 13.0 and o["p"] < 0.001, o
     ex.write_results(R, "Section 3.8 (December 2026 version) — the realized-inflation level-GARCH")
 
 

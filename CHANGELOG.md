@@ -2,11 +2,11 @@
 
 This repository is built in phases; each release records the state of the two papers and the data vintage the exhibits were produced on.
 
-## Unreleased — prepared 2026-10-14 (proposed 1.1.0)
+## 1.1.0 — 2026-12-01
 
 ### *Tolerable Inflation, Intolerable Uncertainty*, December 2026 version (arXiv v3) (2026-12-01)
 
-- **The paper page follows the December version** (48 pages, appendix included). The November version and its exhibits are the git tag `tiiu-november-2026`.
+- **The paper page follows the December version** (48 pages, appendix included). The November version and its exhibits remain in the history, at commit `8dbb986`.
 - **Exhibits.** Scripts are named by the December numbering. Each asserts the numbers the paper prints, and the manuscript's tables are identical to their output.
   - Figures: `fig01_survey_law.py`, `fig02_us_spf_eras.py`, `fig03_distance_free.py` (panels a and b), `fig04_var_ip.py` (with Table E.1), `figC1_law_horizons.py`.
   - Tables: `tab02_arms_by_source.py`, `tab03_forward_controls.py`, `tab05_barro.py`, `tab07_tolerance_dsge.py` (model in `_nk_model.py`).
@@ -23,6 +23,7 @@ This repository is built in phases; each release records the state of the two pa
   - The repository rebuilds the certified ECB-SPF panel exactly (4,638 rows, every column within 1e-12).
   - The US eras figure's 179 histogram rounds match the author's earlier build within 5e-6.
   - Rebuilding the text numbers exposed four rounding errors in the manuscript, corrected there before release: the lower arm by window (−0.44, *t* −3.3 and −1.5, *p* 0.005), the euro-area measure 0.54, and the Barro 2% variant −0.131.
+  - The GDP-growth placebo of Section 3.2 could not be reproduced from the public round files as printed. It is now built transparently (`results_text_numbers.py`, part K: bin midpoints, HP-filtered potential growth). Growth uncertainty rises on both sides of the benchmark (b− 0.90, *t* 3.1; b+ 0.58, *t* 3.4), and the manuscript's sentence says so: only inflation has a flat side.
 
 ### Abstracts shortened for the target journals; Figure 5 of the November version (2026-11-13)
 

@@ -56,6 +56,11 @@ J. Section 3.8: carried to the survey's horizon and units, the quarterly realize
    1.5 over the four quarters of the survey's year, against 0.86 for the survey:
    forecasters widen their densities by roughly half to two-thirds of what outcomes
    justify (0.86 / 1.51 = 0.57). Read from Table 2's results file.
+K. Section 3.2, the GDP-growth placebo: on the same survey's one-year real-GDP growth densities
+   (the quarter two quarters after the round; moments at the bin midpoints, open bins one bin
+   wide; round means; rounds through 2026Q2, consensus in [-6, 6]), with the distance measured
+   from potential growth (the HP(1600) trend of quarterly real GDP, annualized, at the round's
+   quarter), uncertainty rises on both sides of the benchmark: no flat side.
 F. Appendix F, the textbook model: at phi_pi = 1.5 and the published slope the
    rule lets 2.4 times the impulse into inflation at lambda = 0; at a persistence
    of one half the fully informed tolerance runs from 0.49 to 1.13.
@@ -422,6 +427,57 @@ def part_j(ex: Exhibit) -> dict:
     return out
 
 
+def part_k() -> dict:
+    from statsmodels.tsa.filters.hp_filter import hpfilter
+
+    from nu_measures.exhibit import load_real_gdp
+
+    rows = []
+    for fp in sorted(paths.ecb_spf_rounds().glob("*Q*.csv")):
+        m = re.match(r"(\d{4})Q(\d)\.csv$", fp.name)
+        if not m:
+            continue
+        rq = pd.Period(f"{m.group(1)}Q{m.group(2)}")
+        if rq > pd.Period("2026Q2"):
+            continue
+        lines = fp.read_text(encoding="utf-8", errors="replace").splitlines()
+        start = [i for i, line in enumerate(lines) if line.upper().startswith("GROWTH EXPECTATIONS")]
+        if not start:
+            continue
+        import io
+
+        df = pd.read_csv(io.StringIO("\n".join(lines[start[0] + 1:])), dtype=str)
+        df.columns = [c.strip() for c in df.columns]
+        tq = rq + 2
+        sub = df[df.TARGET_PERIOD.astype(str).str.strip() == f"{tq.year}Q{tq.quarter}"]
+        bins = _bins(list(df.columns))
+        width = float(np.median([hi - lo for _, lo, hi in bins if np.isfinite(lo) and np.isfinite(hi)]))
+        mid = np.array([(lo + hi) / 2 if np.isfinite(lo) and np.isfinite(hi) else (hi - width / 2 if not np.isfinite(lo) else lo + width / 2)
+                        for _, lo, hi in bins])
+        for _, r in sub.iterrows():
+            p = np.array([pd.to_numeric(r[c], errors="coerce") for c, _, _ in bins], float)
+            tot = np.nansum(p)
+            if not 95 < tot < 105:
+                continue
+            p = np.nan_to_num(p) / tot
+            mu = float(p @ mid)
+            rows.append((rq, mu, float(p @ (mid - mu) ** 2)))
+    G = pd.DataFrame(rows, columns=["Q", "mu", "V"]).groupby("Q").agg(W=("V", "mean"), mu=("mu", "mean"))
+    gdp = load_real_gdp()
+    y = np.log(gdp.set_axis(gdp.index.to_period("Q")))
+    _, trend = hpfilter(y, lamb=1600)
+    G["pot"] = (400 * trend.diff()).reindex(G.index).to_numpy()
+    G = G.dropna()
+    G = G[G.mu.between(-6, 6)]
+    gap = G.mu - G.pot
+    X = sm.add_constant(pd.DataFrame({"bm": (-gap).clip(lower=0), "bp": gap.clip(lower=0)}))
+    fit = sm.OLS(G.W, X).fit(cov_type="HAC", cov_kwds={"maxlags": 4, "use_correction": True})
+    out = {"rounds": int(fit.nobs), "b_minus": float(fit.params.bm), "t_minus": float(fit.tvalues.bm), "b_plus": float(fit.params.bp),
+           "t_plus": float(fit.tvalues.bp), "p_symmetric": float(np.ravel(fit.t_test("bp - bm = 0").pvalue)[0])}
+    assert (round(out["b_minus"], 2), round(out["t_minus"], 1), round(out["b_plus"], 2), round(out["t_plus"], 1)) == (0.90, 3.1, 0.58, 3.4), out
+    return out
+
+
 def part_f() -> dict:
     lam0 = float(M.pass_through(np.mean(M.K_RANGE), np.mean(M.S_RANGE), 0.0, 0.5, 1.5))
     K, S = np.linspace(*M.K_RANGE, 11), np.linspace(*M.S_RANGE, 11)
@@ -441,7 +497,8 @@ def main() -> None:
          "D_euro_area_magnitude": part_d(ex), "E_us_not_convex_1968_79": part_e(), "F_model": part_f(),
          "G_horizons": part_g(d), "H_kink_without_closing_the_bins": part_h(),
          "I_barro_reference_and_rebuild": part_i(ex),
-         "J_realized_at_survey_horizon": part_j(ex)}
+         "J_realized_at_survey_horizon": part_j(ex),
+         "K_gdp_growth_placebo": part_k()}
     for k, v in R.items():
         ex.say(f"{k}: {v}")
     ex.write_results(R, "Numbers printed in the text of the December 2026 version")

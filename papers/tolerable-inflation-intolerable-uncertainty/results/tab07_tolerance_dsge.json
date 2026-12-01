@@ -3,8 +3,8 @@
   "composition_seen": 0.5349982975313098,
   "minimax_regret": 0.575,
   "nothing_observed": 0.54,
-  "price_half_pct": 28.924283050695475,
-  "price_none_pct": 115.741822396796,
+  "price_half_pct": 28.924283050695454,
+  "price_none_pct": 115.74182239679604,
   "share_and_slope_known": 0.5320661157024794
  },
  "0.25": {
@@ -12,7 +12,7 @@
   "minimax_regret": 0.7050000000000001,
   "nothing_observed": 0.655,
   "price_half_pct": 23.732737333823973,
-  "price_none_pct": 95.5577148814877,
+  "price_none_pct": 95.55771488148774,
   "share_and_slope_known": 0.6384710743801654
  },
  "0.5": {
@@ -20,7 +20,7 @@
   "minimax_regret": 0.865,
   "nothing_observed": 0.7750000000000001,
   "price_half_pct": 15.97619183468355,
-  "price_none_pct": 63.85622364412817,
+  "price_none_pct": 63.85622364412819,
   "share_and_slope_known": 0.7512809917355372
  },
  "0.8": {
@@ -28,7 +28,7 @@
   "minimax_regret": 0.825,
   "nothing_observed": 0.6699999999999999,
   "price_half_pct": 3.9993713927813035,
-  "price_none_pct": 16.0588083427214,
+  "price_none_pct": 16.05880834272142,
   "share_and_slope_known": 0.6521487603305786
  },
  "printed_in_paper": {
