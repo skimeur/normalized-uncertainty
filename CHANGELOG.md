@@ -4,6 +4,26 @@ This repository is built in phases; each release records the state of the two pa
 
 ## Unreleased — prepared 2026-10-14 (proposed 1.1.0)
 
+### *Tolerable Inflation, Intolerable Uncertainty*, December 2026 version (arXiv v3) (2026-12-01)
+
+- **The paper page follows the December version** (48 pages, appendix included). The November version and its exhibits are the git tag `tiiu-november-2026`.
+- **Exhibits.** Scripts are named by the December numbering. Each asserts the numbers the paper prints, and the manuscript's tables are identical to their output.
+  - Figures: `fig01_survey_law.py`, `fig02_us_spf_eras.py`, `fig03_distance_free.py` (panels a and b), `fig04_var_ip.py` (with Table E.1), `figC1_law_horizons.py`.
+  - Tables: `tab02_arms_by_source.py`, `tab03_forward_controls.py`, `tab05_barro.py`, `tab07_tolerance_dsge.py` (model in `_nk_model.py`).
+- **Registers of numbers quoted in the text.** `results_text_numbers.py` covers ten groups of numbers in Sections 2–4 and Appendix F. `results_realized_garch.py` covers the realized-inflation level-GARCH of Section 3.8 (estimator in `_level_garch.py`; numba optional). The November registers that the December text still quotes are kept: `results_register.py`, `results_energy_split.py`, `results_realized_persistence.py`.
+- **Library.** `io_us_spf.normal_fit` fits a normal to each histogram on the cumulative probabilities at the interior bin edges, so an open bin fixes only the mass beyond its edge. It is used for the US GDP-deflator densities, whose top bin "4.0 or more" is open on the 2014 grid and held 78–89% of the mass in 2022. It raises Figure 2's 1992–2026 slope from 0.02 (0.04) to 0.11 (0.03). Tests are in `tests/test_open_bin.py`.
+- **Inputs and vintages** (`conventions.PUBLISHED_EXTENT`, `PUBLISHED_INPUT_MD5`, `data/README.md`):
+  - the ECB macro block fetched on 21 November 2026 (column extents unchanged);
+  - core HICP `HICP.M.U2.N.XEF000.4D0.ANR`;
+  - the daily deposit facility rate;
+  - FRED `DCOILBRENTEU` and `DEXUSEU`;
+  - Eurostat annual `prc_hicp_aind` and `nama_10_pc`.
+- **Restricted route.** `restricted/README.md` is rewritten for the December specification: loans (Table 6, Table E.2) and the licensed market evidence (Table 2's market rows, Figure 3(c), Tables 4, B.1 and D.1, the meeting-day ratios). Their code stays unpublished, as the safety gate requires.
+- **Checks.**
+  - The repository rebuilds the certified ECB-SPF panel exactly (4,638 rows, every column within 1e-12).
+  - The US eras figure's 179 histogram rounds match the author's earlier build within 5e-6.
+  - Rebuilding the text numbers exposed four rounding errors in the manuscript, corrected there before release: the lower arm by window (−0.44, *t* −3.3 and −1.5, *p* 0.005), the euro-area measure 0.54, and the Barro 2% variant −0.131.
+
 ### Abstracts shortened for the target journals; Figure 5 of the November version (2026-11-13)
 
 - **Text.** Both paper pages carry the new abstracts: the tolerance paper's abstract has 100 words (JME limit) and the first paper's 145 words (IJF limit). Their numbers are unchanged. The tolerance paper's November version now has 84 pages.

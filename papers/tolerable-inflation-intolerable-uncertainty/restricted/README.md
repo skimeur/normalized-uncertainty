@@ -1,47 +1,59 @@
-# The restricted route
+# The restricted route (December 2026 version)
 
-Three parts of the paper rest on data that cannot be redistributed. For the first two the code is not published either. This page is what replaces the code: enough of the specification, the sample and the construction for a reader holding the same data to rebuild the result, and enough for a reader without it to see exactly what was done.
+Two parts of the paper rest on data that cannot be redistributed, and their code is not published either. This page replaces the code. It gives enough of the specification, the sample and the construction for a reader holding the same data to rebuild each result, and enough for a reader without it to see exactly what was done. Exhibit and section numbers are those of the December 2026 version (arXiv v3).
 
-Nothing on this page is needed to reproduce any other exhibit. The measures themselves — NU, NGU, the law — are public, and the survey evidence stands on its own.
-
----
-
-## 1. Loan-level credit (Table 2)
-
-**The data.** Loan-level new business in overdraft facilities, from the euro-area credit register held at the Banque de France, extended to March 2026. It is supervisory data: access is granted to researchers under the institution's own procedure, and neither the file nor the query that builds it is published.
-
-**The question.** Whether measured inflation uncertainty is related to the price of corporate credit, and whether the answer changes once the distance-from-target component is purged out of the measure. This is the application where the correction matters most visibly: the raw measure shows no relation, the purged one does.
-
-**The specification.** Loan rates on new overdraft business are regressed on the uncertainty measure — raw dispersion in one column, NU in another — with the controls, fixed effects and clusterings reported in the table's own notes in the paper. Standard errors are reported under two clusterings because the regressor is a constructed, time-varying series common to all borrowers in a quarter, and inference has to be matched to that.
-
-**The result, in one line.** One standard deviation of the purged measure is associated with corporate loan rates about 89 basis points higher; the raw measure is unrelated to them. The paper states this as an association, not as a causal estimate.
-
-**To rebuild it.** With register access: build the quarterly NU series from the public code in this repository, merge it on the survey quarter (see `docs/METHODS.md` §3 — the date rule is where this goes wrong silently), and estimate the specification in the paper's table notes. Everything upstream of the merge is public.
-
-**The appendix table on the two measures (Table 4).** The same loan-level regression run with NU and NGU orthogonalised on each other. The orthogonalisation itself is public — `nu_measures.measures.orthogonalize`, the construction Figure 11 and Table 4 of the companion paper use on survey data alone — and its output series can be rebuilt from this repository; only the regression on the register is not.
+Nothing on this page is needed to reproduce any public exhibit. The measures themselves are public: Normalized Uncertainty, the law, and the open-bin repair of the US densities. So is the survey evidence.
 
 ---
 
-## 2. Market legs of the law (Figures 1 and 2, Table 1, the appendix on the benefit of the doubt)
+## 1. Loan-level credit (Table 6, Appendix Table E.2)
 
-**The data.** Euro inflation-linked swap quotes and the option (cap and floor) surface, exported from a commercial terminal under a licence that does not permit redistribution — neither of the raw quotes nor of series derived from them.
+**The data.** New business in overdraft facilities to non-financial corporations, September 2018 to March 2026: 71,069 facilities, 60 bank groups, 31 quarters. It comes from the euro-area credit register as held at the Banque de France. This is supervisory data: researchers obtain access under the institution's own procedure, and neither the file nor the query that builds it is published.
 
-**What they contribute.** Two further readings of the same law, on instruments rather than surveys: realized variance of the swap rate over a forward window, against the level of the swap rate; and a premium-adjusted second moment from the option surface. They matter because they are priced, not reported — the law is not an artefact of how a questionnaire is filled in. The unadjusted option reading is shown beside the adjusted one in the paper, because the adjustment is what makes the comparison meaningful.
+**The specification (equation eq:credit).** The agreed rate (a decimal fraction, mean 0.0889) is regressed on the quarter's uncertainty measure, standardized. The raw measure (the round mean of individual one-year standard deviations) and Normalized Uncertainty enter one at a time, in four nested columns:
 
-**What the published exhibits here do.** The survey legs are estimated; the market legs are *carried as printed in the paper*, as named constants flagged `computed: false` in each results file, so that the exhibits reproduce the published figures and table in full while making plain which numbers this repository can and cannot regenerate: the swap market's free-anchor estimate drawn in Figure 1 (`fig01_kink_location.py`), the swap and option lines of Figure 4 (`fig04_law_across_sources.py`), the swap and option rows of Table 1 (`tab01_arms_by_source.py`), and the swap-window curvature check of Appendix A.8 (`fig03_benefit_of_doubt.py`). A reader holding equivalent data replaces the constants with an estimate under the conventions below.
+1. the measure alone;
+2. adding bank fixed effects;
+3. adding the debtor's default probability, the deposit facility rate and log industrial production;
+4. adding sector, size and location effects.
 
-**Conventions, for a reader holding equivalent data.** The market readings use a forward realized-variance window of 63 trading days, non-overlapping windows for inference, and exclude the 2008–09 dislocation; the comparison across sources is made on the ratio of the upper arm to the intercept, never on the level of a variance, because levels depend on units and on the closure of each source.
+Bank groups with fewer than 50 loans are pooled, and so are sizes and locations with fewer than 20. *t*-statistics are clustered by bank. The notes also report clustering by quarter, two-way clustering, and a restricted wild-cluster bootstrap over the 31 quarters (999 draws).
+
+**Appendix Table E.2.** It runs the same regression with growth uncertainty (NGU) beside NU, each orthogonalized on the other. The orthogonalization is public (`nu_measures.measures.orthogonalize`); only the regression on the register is not.
+
+**The result, in one line.** Normalized Uncertainty is significant in every column (*t* from 3.5 to 4.0), at 0.89 percentage point of loan rate per standard deviation. The raw measure is significant alone and with bank fixed effects, and carries nothing once the macro controls are added. The paper states an association, not a causal estimate.
+
+**To rebuild it.** With register access, build the quarterly NU series from this repository. `results/fig03_distance_free_rounds.csv` holds the round series. Merge it on the survey quarter (`docs/METHODS.md` §3: the date rule is where this goes wrong silently), then estimate the four columns above. Everything upstream of the merge is public.
 
 ---
 
-## 3. The reverse link (Section 4, Appendix B; Figures 6 and 9, Tables 4–7 and 11–17)
+## 2. Market evidence (licensed inflation swaps, options and analysts' consensus)
 
-**Status.** Not yet in this repository. Unlike the two parts above, its code is to be published here **without its data**: a reader holding the same market files will run it as is.
+**The data.** All three are exported from a commercial terminal under a licence that permits redistributing neither the raw quotes nor series derived from them:
+- the daily one-year euro zero-coupon inflation swap;
+- the cap and floor surface;
+- the one-year €STR overnight-index swap;
+- analysts' consensus forecasts for the HICP flash releases.
 
-**The data.** Model 1 is public: euro-area HICP, monthly, with Brent, energy and ex-energy HICP for the energy controls. Models 2 and 3 rest on licensed market data: the daily one-year zero-coupon euro-area inflation swap (the expected gap $d^e_t$, one-year swap minus 2) from October 2009 to July 2026, and the one-year €STR overnight-index swap (the expected policy rate) to December 2025. The oil block adds public series (FRED Brent, WTI, OVX and VIX; the oil supply news shocks of Känzig; the ECB's CISS; the euro-area monetary-policy event dataset; the daily geopolitical-risk index), and its outcomes include the two market series.
+**Where they enter the paper.** The numbers below are printed in the paper, and the repository carries them as named constants flagged `computed: false`:
 
-**The models.** A level-dependent GARCH in mean in the multiplicative form of the term-structure literature: the variance scales with the level arms $(L_{t-1})_\pm$ and a GARCH(1,1) component, with Student-$t$ errors; Model 1 in the additive form on realized inflation. The predictive link $\theta_e$ is tested with maximum likelihood and with IVX inference robust to persistent regressors. Specifications, samples and every estimate are in Appendix B of the paper.
+| Where | What |
+|---|---|
+| Table 2, market rows; §3.3 | swap 63-day realized variance on its own gap (daily fit, and the 85 non-overlapping windows that carry inference); the free kink 1.15 [0.85, 3.50]; options net of a rolling variance-risk premium |
+| §3.6 | the swap upper arm before and after the first ECB hike (0.69, 1.03; ratio 1.48, 90% interval [−0.32, 3.28]) |
+| Figure 3(c), Table 4, Appendix Table D.1 | the monthly market distance-free uncertainty against the global and euro-area blocks, with Shapley shares. The euro-area block uses the absolute HICP flash surprise against analysts' consensus, so the survey column of Table D.1 also depends on licensed data. |
+| §4.3 and the Introduction | meeting-day variance ratios: policy-rate uncertainty 3.4, distance-free inflation uncertainty 1.04, global factor 0.81 |
+| §4.3 | oil-specific uncertainty news: +15% on the size of energy-price surprises, eight outcomes with Holm-adjusted p-values |
+| §5.2, Appendix B, Table B.1 | the two-way tests between the expected gap and the expected rate (likelihood ratio 29.2); the expected gap's variance arm (η̂₊ 0.99, LR 18.1; 0.60 with a 2021–2023 dummy) |
+
+**Conventions, for a reader holding equivalent data.**
+- **The swap.** The one-year zero-coupon swap is the survey's horizon. The first trading day of each month, when the quote's reference month rolls, is treated as missing, and so are TARGET holidays.
+- **Realized variance.** A forward window of 63 trading days. Inference uses non-overlapping windows; the daily overlapping fit is reported without *t*-statistics. The block-bootstrap interval for the daily upper arm is [0.64, 3.54].
+- **Options.** Two-year caps and floors, with the premium measured against the realized variance of the two-year swap over each option's life.
+- **The market measure of distance-free uncertainty.** A level-dependent GARCH in the multiplicative form, run on the swap shock normalized by its distance factor; U = √h, monthly means.
+- **Table 4.** Shapley decomposition of the explained variation, in levels and in changes, over October 2009 to June 2025. The global block is VIX, OVX, GVZ, US EPU, GPR, Brent realized volatility and the European gas price. The euro-area block is the sovereign CISS, absolute ECB policy surprises (EA-MPD) and absolute HICP flash surprises. All are public except the last.
+- **Meeting days.** The two-day change from the day before to the day after each of 146 ECB meetings, against other days, tested with Brown–Forsythe.
 
 ## Why it is drawn this way
 
-The alternative — publishing the market code behind a flag, with the schema of an export a reader would have to supply — was considered and rejected: it publishes the shape of a licensed product without publishing anything anyone can run. The line drawn here is simpler and easier to hold: code that cannot be run by a reader of this repository is described, not shipped.
+The repository's public-safety gate (`scripts/check_public_safe.py`) refuses code that reads these exports. Code that a reader of this repository cannot run is described, not shipped. The public counterparts are in the repository: the survey legs of every exhibit above, and the realized-inflation GARCH of §3.8, which uses only public series (`results_realized_garch.py`).

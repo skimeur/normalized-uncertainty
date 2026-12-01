@@ -1,0 +1,49 @@
+\begin{table}[!htbp]\centering\small
+\caption{The arms specification, source by source}\label{tab:arms}
+\begin{tabular}{lrrrrr}
+\toprule
+ & $n$ & $a$ & $b_-$ & $b_+$ & $R^2$\\
+\midrule
+\multicolumn{6}{l}{\emph{ECB SPF, forecast gap}}\\
+\quad Average individual variance $W_t$, one year & $109$ & $0.383$ & $+0.004$ & $+0.855$ & $0.705$\\
+ & & & $(0.05)$ & $(12.22)$ & \\
+\quad $W_t$, two years ahead & $109$ & $0.540$ & $-0.057$ & $+0.406$ & $0.331$\\
+ & & & $(-0.49)$ & $(4.12)$ & \\
+\quad $W_t$, five years ahead & $103$ & $0.691$ & $-0.036$ & $+0.195$ & $0.180$\\
+ & & & $(-0.49)$ & $(3.62)$ & \\
+\quad $W_t$, core inflation, from 2017 & $38$ & $0.445$ & $-0.169$ & $+0.474$ & $0.859$\\
+ & & & $(-3.11)$ & $(13.97)$ & \\
+\quad Disagreement $D_t$ & $109$ & $0.038$ & $+0.113$ & $+1.028$ & $0.719$\\
+ & & & $(2.36)$ & $(8.93)$ & \\
+\quad Total variance $T_t=W_t+D_t$ & $109$ & $0.420$ & $+0.117$ & $+1.882$ & $0.789$\\
+ & & & $(1.01)$ & $(13.69)$ & \\
+\multicolumn{6}{l}{\emph{Markets, own gap}}\\
+\quad One-year swap, 63-day realized variance & $5{,}318$ & $1.395$ & $-0.707$ & $+1.191$ & $0.181$\\
+\quad \quad non-overlapping windows & $85$ & $1.449$ & $-0.805$ & $+1.210$ & $0.214$\\
+ & & & $(-1.6)$ & $(4.1)$ & \\
+\quad Inflation options, premium-adjusted & $3{,}941$ & $0.279$ & $-0.086$ & $+0.393$ & $0.252$\\
+ & & & $(-1.15)$ & $(7.11)$ & \\
+\multicolumn{6}{l}{\emph{Realized inflation, lagged quarterly gap}}\\
+\quad Headline, squared innovation & $109$ & $0.158$ & $+0.074$ & $+0.377$ & $0.401$\\
+ & & & $(1.14)$ & $(4.70)$ & \\
+\quad Core, squared innovation & $109$ & $0.027$ & $+0.046$ & $+0.153$ & $0.189$\\
+ & & & $(0.91)$ & $(3.55)$ & \\
+\multicolumn{6}{l}{\emph{US SPF, core CPI, individual densities}}\\
+\quad Before 2012 & $748$ & $0.270$ & $-0.005$ & $+0.050$ & $0.002$\\
+ & & & $(-0.17)$ & $(0.85)$ & \\
+\quad From 2012 (announced objective) & $1{,}783$ & $0.314$ & $+0.046$ & $+0.063$ & $0.005$\\
+ & & & $(0.59)$ & $(2.67)$ & \\
+\bottomrule
+\end{tabular}
+\vspace{0.3em}
+\parbox{\linewidth}{\footnotesize \textit{Notes:} each row fits $V=a+b_-(-d)_++b_+(d)_+$ on its own
+uncertainty measure and distance; $t$-statistics in parentheses. Survey rows: HAC(4); the two- and five-year
+rows use the one-year gap and the same rounds (the five-year density is missing in six rounds of
+1999--2000); the core row uses the core forecast gap, from 2016Q4. Swap rows: the daily windows overlap, so
+daily HAC inference overstates precision and is not reported; the $85$ non-overlapping windows carry the
+inference (block-bootstrap $95\%$ interval for the daily upper arm $[0.64,3.54]$); roll days and TARGET
+holidays excluded. Options: implied variance net of a rolling variance risk premium. Realized rows: squared
+innovation of an AR(1) on the quarterly gap ($\hat\rho=0.93$), HAC(4); one quarter's innovation, not the
+variance a year ahead. US rows: individual fits before and from January 2012 ($20$ and $58$ rounds),
+clustered by round. Slopes are not comparable across rows: the variances are in different units.}
+\end{table}

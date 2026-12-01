@@ -76,7 +76,8 @@ HELD_OUT_SURVEY_ROUND: str = "2026Q3"
 PUBLISHED_EXTENT: dict = {
     "ecb_spf": "2026Q3",  # last round file read: 1999Q1-2026Q3, 111 rounds
     "us_spf": "2026Q2",  # last survey quarter of the Philadelphia Fed workbook
-    "fred": {"T5YIE": "2026-08-14", "T10YIE": "2026-08-14", "CPILFESL": "2026-04-01"},
+    "fred": {"T5YIE": "2026-08-14", "T10YIE": "2026-08-14", "CPILFESL": "2026-04-01",
+             "DCOILBRENTEU": "2026-09-29", "DEXUSEU": "2026-11-06"},  # Brent: the download of 2 October 2026 (December TIIU, Table 3)
     "epu": "2026-06",  # last month of the euro-area basket
     "real_gdp": "2026-03-31",  # 2026Q1
     "hicp_index": "2025-11",  # last month of the December 2025 vintage
@@ -94,6 +95,8 @@ PUBLISHED_EXTENT: dict = {
         "HICP.M.U2.Y.000000.4F0.INX": "2026-10",  # headline index, seasonally adjusted (5 Nov 2026)
         "HICP.M.U2.Y.NRGY00.4F0.INX": "2026-10",  # energy (10 Nov 2026)
         "HICP.M.U2.Y.XE0000.4F0.INX": "2026-10",  # all items excluding energy (10 Nov 2026)
+        "FM.D.U2.EUR.4F.KR.DFR.LEV": "2026-07-27",  # deposit facility rate, daily (December TIIU, Section 4.1; values never revised)
+        "HICP.M.U2.N.XEF000.4D0.ANR": "2026-10",  # core HICP, annual rate (19 Nov 2026; December TIIU, Table 2 core row)
         "STS.Q.I9.N.INWR.000000.3.ANR": "2025Q3",  # negotiated wages, annual rate (12 Nov 2026)
         "ICP.M.U2.N.000000.4.INX": "2025-12",  # headline index, not adjusted; the ICP flow froze at December 2025
         "ICP.M.U2.Y.000000.3.INX": "2025-12",  # headline index, adjusted (the vintage of 4 March 2026)
@@ -110,11 +113,18 @@ PUBLISHED_EXTENT: dict = {
 #: Table 1 with an earlier Philadelphia Fed workbook, the purge's EPU agreement with an earlier EPU workbook).
 #: The ECB-SPF round files are checked through the certified panel they rebuild (tests/test_reproduction.py).
 PUBLISHED_INPUT_MD5: dict = {
-    "ecb/macro_block.csv": "20ae90dfa7339188f96eb2e1288b9a2a",  # fetched 28 July 2026
-    "ecb/macro_block_unbalanced.csv": "d50c80a3e87f723eec5dd62a16d35fd1",  # fetched 28 July 2026
+    # December 2026 TIIU: the macro block fetched on 21 November 2026, read through the extents above (unchanged);
+    # the July fetch (20ae90df..., d50c80a3...) served the November version.
+    "ecb/macro_block.csv": "19870f7835dd8a348c9e717ef1c60907",  # fetched 21 November 2026
+    "ecb/macro_block_unbalanced.csv": "28807c869002bd415d39d56d6b9b32c9",  # fetched 21 November 2026
     "ecb/hicp_index.csv": "6b5d43ee7daa2723506b46549d0cdddf",  # ICP.M.U2.Y.000000.3.INX, 30 December 2025
     "ecb/real_gdp.csv": "5e8f10c92028bf5dd59087587ffc2df3",
     "ecb/series/HICP.M.U2.Y.000000.4F0.INX.csv": "db756a696f7babcb843cef642eeec865",  # 5 November 2026
+    "ecb/series/HICP.M.U2.N.XEF000.4D0.ANR.csv": "3480da53e4d35848399afe123dc51e73",  # 19 November 2026
+    "fred/DCOILBRENTEU.csv": "dd0d8b8ccc05da55cc7255c95ce5b278",  # 2 October 2026 (December TIIU, Table 3)
+    "fred/DEXUSEU.csv": "e2700264e4cf6cf9010206fcaa2fa094",  # 7 November 2026 (December TIIU, Section 3.8)
+    "eurostat/prc_hicp_aind_EA.csv": "ca0b0b9cd110d834b881a8dccd10e4f4",  # 6 February 2026 release (December TIIU, Section 4.4)
+    "eurostat/nama_10_pc_EA20.csv": "1026f765b07bd3b6959719d563a37620",  # 11 November 2026 release (December TIIU, Section 4.4)
     "ecb/series/HICP.M.U2.Y.NRGY00.4F0.INX.csv": "4d916d984a686bf2cbb944f3cc32b77e",  # 10 November 2026
     "ecb/series/HICP.M.U2.Y.XE0000.4F0.INX.csv": "255145b1190b662b1b7fdfd75f224443",  # 10 November 2026
     "ecb/series/ICP.M.U2.N.000000.4.INX.csv": "7ff14b807adfdfcc5114ba614dcd83fe",

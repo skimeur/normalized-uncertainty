@@ -108,35 +108,35 @@
     "r_se": 0.049
    },
    "monthly_mom": {
-    "alpha": 0.03,
+    "alpha": 0.047,
     "arms": 1,
-    "beta": 0.231,
-    "delta_minus": 0.851,
-    "delta_plus": 4.83,
-    "delta_plus_se": 1.775,
+    "beta": 0.2,
+    "delta_minus": 0.81,
+    "delta_plus": 4.817,
+    "delta_plus_se": 1.711,
     "dist": "t",
     "gamma": 0.0,
     "gjr": 0,
     "label": "monthly m/m adjusted, arms on the y/y gap",
-    "llf": -732.03,
+    "llf": -725.34,
     "ma12": 0,
     "n": 347,
-    "omega": 1.59,
+    "omega": 1.55,
     "p": 2,
-    "pers": 0.2614,
-    "pers_quarterly": 0.018,
-    "pers_se": 0.2345,
+    "pers": 0.2462,
+    "pers_quarterly": 0.015,
+    "pers_se": 0.2202,
     "phi": [
-     0.307,
-     0.054
+     0.34,
+     0.035
     ],
     "q": 0,
-    "r": 0.134,
+    "r": 0.122,
     "r_ci": [
      0.0,
-     0.335
+     0.306
     ],
-    "r_se": 0.18
+    "r_se": 0.164
    },
    "monthly_plain": {
     "alpha": 0.295,
@@ -175,19 +175,19 @@
     "beta": 0.111,
     "delta_minus": 0.032,
     "delta_plus": 0.063,
-    "delta_plus_se": 0.0,
+    "delta_plus_se": null,
     "dist": "t",
     "gamma": 0.0,
     "gjr": 0,
     "label": "monthly GARCH-X, to 2019",
-    "llf": 167.67,
+    "llf": 167.82,
     "ma12": 1,
     "n": 276,
     "omega": 0.0189,
     "p": 2,
     "pers": 0.1531,
     "pers_quarterly": 0.004,
-    "pers_se": 0.0006,
+    "pers_se": 0.0004,
     "phi": [
      1.167,
      -0.171
@@ -196,7 +196,7 @@
     "r": 0.06,
     "r_ci": [
      0.059,
-     0.061
+     0.06
     ],
     "r_se": 0.0
    },
@@ -280,7 +280,7 @@
     0.036
    ],
    "W1": [
-    0.656,
+    0.657,
     0.132
    ],
    "dm": [

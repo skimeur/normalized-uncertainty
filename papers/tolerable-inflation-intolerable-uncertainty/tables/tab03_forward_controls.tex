@@ -1,0 +1,36 @@
+\begin{table}[!htbp]\centering\small
+\caption{The survey arm with energy and past-volatility controls}\label{tab:forward}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+ & (1) & (2) & (3) & (4) & (5)\\
+ & Arms only & Energy & Past realized variance & All & All, without 2021--23\\
+\midrule
+Upper arm $b_+$ & $+0.855$ & $+1.191$ & $+1.070$ & $+1.095$ & $+1.072$\\
+ & $(12.22)$ & $(5.93)$ & $(5.89)$ & $(5.41)$ & $(2.80)$\\
+Lower arm $b_-$ & $+0.004$ & $+0.032$ & $+0.032$ & $+0.010$ & $+0.055$\\
+ & $(0.05)$ & $(0.35)$ & $(0.37)$ & $(0.12)$ & $(0.65)$\\
+Energy inflation, distance from its median &  & $+0.022$ &  & $+0.021$ & $-0.039$\\
+ &  & $(0.42)$ &  & $(0.54)$ & $(-0.76)$\\
+Oil, realized variance (12 months) &  & $+0.013$ &  & $+0.011$ & $+0.009$\\
+ &  & $(2.32)$ &  & $(1.74)$ & $(1.53)$\\
+Headline surprises, realized variance (12 months) &  &  & $+0.321$ & $+0.313$ & $+0.178$\\
+ &  &  & $(3.27)$ & $(3.04)$ & $(1.00)$\\
+Energy surprises, realized variance (12 months) &  & $-0.335$ & $-0.678$ & $-0.721$ & $-0.394$\\
+ &  & $(-2.05)$ & $(-3.29)$ & $(-3.45)$ & $(-1.60)$\\
+\addlinespace
+$R^2$ & $0.705$ & $0.728$ & $0.748$ & $0.752$ & $0.258$\\
+Rounds & $109$ & $108$ & $108$ & $108$ & $98$\\
+\bottomrule
+\end{tabular}}
+\vspace{0.3em}
+\parbox{\linewidth}{\footnotesize \textit{Notes:} the average individual variance $W_t$ of the ECB SPF on the
+two arms of the one-year forecast gap and controls; HAC(4) $t$-statistics in parentheses. Controls are
+measured in, or over the twelve months ending in, the survey's month. Energy distance: the absolute gap of
+energy HICP inflation from its 1999--2026 median ($2.46\%$), divided by ten. Oil: the mean of the monthly
+realized variance of daily Brent returns. Surprises: residuals of monthly autoregressions with month
+dummies, squared and summed over twelve months (energy divided by $100$). The upper arm is correlated with
+the realized-variance controls ($0.89$ headline, $0.91$ energy), which enter with opposite signs when
+together. Column (5) drops the rounds from June 2021 to December 2023. With the controls lagged one quarter,
+the upper arm is $0.83$ ($t=8.0$).}
+\end{table}

@@ -48,8 +48,16 @@ STAMPED_CUTOFF = pd.Timestamp("2026-07-01")  # the paper's cutoff for realized d
 SUBSAMPLES = {"full": (None, None), "pre_2021": (None, "2021-01-01"), "from_2021": ("2021-01-01", None)}
 
 
-def realized_shadow() -> dict:
-    pi = load_macro_block(balanced=False)["HICP_YOY"].dropna()
+def realized_shadow(pi: pd.Series | None = None, exclude: tuple[str, str] | None = None) -> dict:
+    """The realized row of Table 1: squared AR(1) innovation of the quarterly y/y gap on the arms of the lagged gap.
+
+    ``pi`` is a monthly y/y inflation series indexed by month start; the default is headline HICP from the macro block
+    (Table 1's core row passes core HICP, from 1999 as headline). ``exclude`` drops the quarters of a ``(start, end)``
+    window from the arms regression only; the AR(1) is fitted on every quarter.
+    """
+    if pi is None:
+        pi = load_macro_block(balanced=False)["HICP_YOY"]
+    pi = pi.dropna()
     pi = pi[pi.index < STAMPED_CUTOFF]
     q = pi.resample("QE").mean()
     d = (q - cv.TARGET).dropna()
@@ -57,6 +65,11 @@ def realized_shadow() -> dict:
     rho = np.polyfit(x, y, 1)
     eps = y - (rho[0] * x + rho[1])
     sym = ec.hac_ols(eps**2, np.abs(x), lags=4)
+    if exclude is not None:
+        q_end = d.index[1:]
+        keep = ~((q_end >= pd.Timestamp(exclude[0])) & (q_end < pd.Timestamp(exclude[1])))
+        return {"quarters": int(keep.sum()), "excluded": list(exclude),
+                "arms_on_squared_innovation": law.arms_fit((eps**2)[keep], x[keep], hac_lags=4).summary_row()}
     arms = law.arms_fit(eps**2, x, hac_lags=4)
     absolute = ec.hac_ols(np.abs(eps), np.abs(x), lags=4)
     return {"quarters": int(len(y)), "last_quarter": str(d.index[-1].to_period("Q")), "ar1_rho": float(rho[0]),

@@ -21,6 +21,8 @@ ecb/hicp_index.csv                           the monthly HICP index: optional fo
 us_spf/SPFmicrodata.xlsx                      the Philadelphia Fed workbook, as distributed
 fred/T5YIE.csv, fred/T10YIE.csv               five- and ten-year breakeven inflation rates (FRED CSV downloads)
 fred/CPILFESL.csv                             US core CPI index, monthly (FRED CSV download)
+fred/DCOILBRENTEU.csv, fred/DEXUSEU.csv       Brent (USD) and the USD/EUR rate, daily (December 2026 version)
+eurostat/prc_hicp_aind_EA.csv, eurostat/nama_10_pc_EA20.csv   annual HICP index and GDP per capita growth (December 2026 version)
 epu/All_Country_Data.xlsx                     Economic Policy Uncertainty, country workbook
 nyfed/<instance>-data.xlsx                    NY Fed survey workbooks: sep-2023, apr-may-2024, sep-2024, jul-2025, apr-2026
 crosscountry/barlee_long.csv                  Barro–Lee data set, long form (SHCODE, year, the block variables; ISO3 crosswalk)
@@ -55,10 +57,12 @@ Single series read by the scripts of the November 2026 version are fetched on fi
 
 | series key | what | read by |
 |---|---|---|
-| `HICP.M.U2.Y.000000.4F0.INX`, `HICP.M.U2.Y.NRGY00.4F0.INX`, `HICP.M.U2.Y.XE0000.4F0.INX` | HICP headline, energy, all items excluding energy; indices, seasonally adjusted | `results_energy_split.py`, `results_wages.py` |
+| `HICP.M.U2.Y.000000.4F0.INX`, `HICP.M.U2.Y.NRGY00.4F0.INX`, `HICP.M.U2.Y.XE0000.4F0.INX` | HICP headline, energy, all items excluding energy; indices, seasonally adjusted | `results_energy_split.py`, `results_wages.py`; December 2026 version: `tab03_forward_controls.py`, `results_realized_garch.py` |
 | `STS.Q.I9.N.INWR.000000.3.ANR` | indicator of negotiated wages, annual rate, quarterly | `results_wages.py` |
 | `ICP.M.U2.N.000000.4.INX` | HICP headline index, not adjusted (frozen at December 2025) | `results_realized_persistence.py` |
 | `ICP.M.U2.Y.000000.3.INX` | HICP headline index, adjusted (frozen at December 2025) | `results_realized_persistence.py` |
+| `HICP.M.U2.N.XEF000.4D0.ANR` | core HICP (excluding energy, food, alcohol, tobacco), annual rate | `tab02_arms_by_source.py` (December 2026 version) |
+| `FM.D.U2.EUR.4F.KR.DFR.LEV` | deposit facility rate, daily | `results_text_numbers.py` (December 2026 version, §4.1) |
 
 The months of 2026 of the not-adjusted index come from **Eurostat** (`prc_hicp_minr`, `geo=EA`, `coicop18=TOTAL`, `unit=I15`), fetched by `exhibit.load_eurostat_series` into `eurostat/hicp_ea_total_minr.csv`.
 
@@ -76,6 +80,8 @@ Columns 1–10 are the current year and 11–20 the next year, each block summin
 
 Series `T5YIE` and `T10YIE` from the [St. Louis Fed](https://fred.stlouisfed.org/series/T5YIE), daily, for the daily-market figure of the second paper (the five-year series is the primary one; the ten-year is the check in its footnote); and `CPILFESL`, the monthly core CPI index, for the euro-area–US comparison of the first paper. A FRED CSV carries `.` on holidays and a blank where a release was skipped (October 2025): the readers drop the former and, for year-on-year changes, lag by calendar month so that the latter does not shift the lag (`io_other.monthly_yoy`).
 
+
+The December 2026 version of the second paper also reads `DCOILBRENTEU` (Brent, daily, US dollars; Table 3 and `results_realized_garch.py`) and `DEXUSEU` (US dollars per euro, daily; Brent in euros for the oil variant of `results_realized_garch.py`), fetched on first use into `fred/<series>.csv` and cut at the paper's extent.
 ### Economic Policy Uncertainty
 
 The country workbook from [policyuncertainty.com](https://www.policyuncertainty.com/). Used only as an *independent* proxy, to ask whether the corrected measures agree better with an outside indicator than the raw ones do.
@@ -85,6 +91,15 @@ The country workbook from [policyuncertainty.com](https://www.policyuncertainty.
 ### New York Fed — Survey of Primary Dealers and Survey of Market Participants
 
 The [scenario-matrix results](https://www.newyorkfed.org/markets/primarydealer_survey_questions), which since 2023 ask respondents for the policy rate they expect under stated macroeconomic outcomes. Save each instance's data workbook as `nyfed/<instance>-data.xlsx` (`sep-2023`, `apr-may-2024`, `sep-2024`, `jul-2025`, `apr-2026`). The March 2023 instance predates the workbook format and the two 2024 workbooks carry zeroed scenario cells; those matrices were read from the published results PDFs and are committed with this repository, each row with its source, in `papers/tolerable-inflation-intolerable-uncertainty/inputs/nyfed_scenario_matrices_pdf_read.csv` — a transcription of published numbers, not a redistribution of a data product.
+
+### Eurostat — annual HICP and real GDP per capita (December 2026 version)
+
+Two annual series for the euro-area order of magnitude of Section 4.4 (`results_text_numbers.py`, part D), downloaded as Eurostat SDMX-CSV and saved under `eurostat/`:
+
+| file | dataset and filters |
+|---|---|
+| `eurostat/prc_hicp_aind_EA.csv` | `prc_hicp_aind`, `unit=INX_A_AVG`, `coicop=CP00`, `geo=EA` (annual-average index, changing composition) |
+| `eurostat/nama_10_pc_EA20.csv` | `nama_10_pc`, `unit=CLV_PCH_PRE_HAB`, `na_item=B1GQ`, `geo=EA20` (real GDP per capita, % change) |
 
 ### Barro–Lee panel and the Global Macro Database
 

@@ -1,0 +1,24 @@
+\begin{table}[!htbp]\centering\small
+\caption{Optimal tolerance with the slope and the shocks unobserved: no divine coincidence}\label{tab:ignorance}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{4}{c}{Optimal tolerance} & \multicolumn{2}{c}{Price of tolerating less (\%)}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+Persistence & composition seen & share and slope known & nothing observed & minimax regret & half & none\\
+\midrule
+$0$ & $0.54$ & $0.53$ & $0.54$ & $0.58$ & $29$ & $116$\\
+$0.25$ & $0.64$ & $0.64$ & $0.66$ & $0.71$ & $24$ & $96$\\
+$0.5$ & $0.75$ & $0.75$ & $0.78$ & $0.87$ & $16$ & $64$\\
+$0.8$ & $0.66$ & $0.65$ & $0.67$ & $0.83$ & $4$ & $16$\\
+\bottomrule
+\end{tabular}}
+\vspace{0.3em}
+\parbox{\linewidth}{\footnotesize \textit{Notes:} textbook New Keynesian model (Appendix~\ref{app:dsge}), calibration of
+\citet{Gali2015}; quarterly persistence of both disturbances; the slope uniform on $[0.009,0.029]$ and the
+supply share on $[0.50,0.75]$. Tolerance is the share of the impulse that reaches inflation. ``Composition
+seen'': the average tolerance of a bank that observes each impulse's composition. ``Share and slope known'':
+the average of the optima over the two ranges. ``Nothing observed'': the tolerance that minimizes the expected
+loss over the ranges; ``minimax regret'': the robust alternative. Price of tolerating less: the excess expected
+loss, relative to the nothing-observed optimum, of tolerating half of it or nothing.}
+\end{table}

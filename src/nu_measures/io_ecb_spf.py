@@ -41,6 +41,7 @@ own target is ``TARGET_PERIOD`` in the output of :func:`read_round`.
 
 from __future__ import annotations
 
+import io
 import re
 from pathlib import Path
 
@@ -67,6 +68,8 @@ __all__ = [
 
 #: File name of a round: the survey quarter, e.g. ``2022Q4.csv``.
 ROUND_FILE = re.compile(r"^(\d{4})Q([1-4])\.csv$")
+#: Title of the core-inflation block of a round file (HICP excluding energy, food, alcohol and tobacco), asked from 2016Q4.
+CORE_BLOCK = "CORE INFLATION EXPECTATIONS"
 
 #: Column order of the individual panel, as the authoritative file lays it out.
 INDIVIDUAL_PANEL_COLUMNS: tuple[str, ...] = (
@@ -103,7 +106,7 @@ def target_period(year: int, quarter: int, horizon: str = "1Y") -> tuple[str, pd
     return f"{year + add}{name}", pd.Timestamp(year=year + add, month=month, day=1)
 
 
-def read_round(path: str | Path, horizon: str = "1Y") -> pd.DataFrame:
+def read_round(path: str | Path, horizon: str = "1Y", block: str | None = None) -> pd.DataFrame | None:
     """One horizon of the HICP inflation block of one round file.
 
     The file starts with the inflation block; the first row with no value at
@@ -111,13 +114,25 @@ def read_round(path: str | Path, horizon: str = "1Y") -> pd.DataFrame:
     is read as a number, and only the rows of the horizon's target period
     (:func:`target_period`) are kept. Adds ``Year``, ``Q`` and ``Date``: the
     one-year-ahead target period, whatever the horizon (see the module notes).
+    ``block`` reads another variable's block instead (its title, e.g. :data:`CORE_BLOCK`), parsed the same way.
     """
     path = Path(path)
     m = ROUND_FILE.match(path.name)
     if not m:
         raise ValueError(f"{path.name} is not named like a round file (YYYYQn.csv)")
     year, quarter = int(m.group(1)), int(m.group(2))
-    df = pd.read_csv(path, header=1)
+    if block is None:
+        df = pd.read_csv(path, header=1)
+    else:
+        # Another block of the round file (e.g. CORE_BLOCK): read from its title line on; None when the
+        # round has no such block or the block is empty (core densities start in 2016Q4).
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        starts = [k for k, line in enumerate(lines) if line.upper().startswith(block.upper())]
+        if not starts:
+            return None
+        df = pd.read_csv(io.StringIO("\n".join(lines[starts[0]:])), header=1)
+        if "TARGET_PERIOD" not in df.columns:
+            return None
     empty = df[df.isnull().all(axis=1)].index
     if len(empty):
         df = df.iloc[: int(empty[0]), :]
@@ -193,13 +208,14 @@ def longer_term_panel(directory: str | Path, keep_missing: bool = False, through
     return lt
 
 
-def read_rounds(directory: str | Path, through: str | None = None, horizon: str = "1Y") -> pd.DataFrame:
+def read_rounds(directory: str | Path, through: str | None = None, horizon: str = "1Y", block: str | None = None) -> pd.DataFrame:
     """Every round file of ``directory`` (up to the round ``through``) at one horizon, in chronological order, concatenated."""
     directory = Path(directory)
     files = round_files(directory, through)
     if not files:
         raise FileNotFoundError(f"no round files (YYYYQn.csv) in {directory}")
-    return pd.concat([read_round(p, horizon) for p in files], ignore_index=True)
+    frames = [read_round(p, horizon, block) for p in files]
+    return pd.concat([f for f in frames if f is not None], ignore_index=True)
 
 
 def flat_panel(rounds: pd.DataFrame) -> pd.DataFrame:
@@ -359,8 +375,8 @@ def individual_panel(
       its closed interval, the bottom bin closed at ``min(edge, hicp_min)`` and
       the top bin on ``[edge, hicp_max]``;
     * the quartiles are interpolated linearly inside their bin, and Bowley's
-      skewness is their normalized difference (set to -0.1 or +0.1 when more
-      than 25 per cent of the mass sits in an open tail of the old grid);
+      skewness is their normalized difference (missing when the quartiles
+      coincide);
     * ``NIU`` is the symmetric unit correction ``sigma / sqrt(1 + |mean - target|)``;
     * ``ACI`` is the individual Asymmetry Coherence, from the median's distance
       to target and the forecaster's skewness smoothed over two rounds, each
@@ -498,7 +514,8 @@ def individual_panel(
 
 
 def build_panels(
-    rounds_dir: str | Path, out_dir: str | Path, through: str | None = None, horizon: str = "1Y", **kwargs
+    rounds_dir: str | Path, out_dir: str | Path, through: str | None = None, horizon: str = "1Y",
+    block: str | None = None, block_tag: str = "", **kwargs
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """The pipeline step: rounds -> ``flat_panel.csv`` -> ``individual_panel.csv`` under ``out_dir``.
 
@@ -506,13 +523,16 @@ def build_panels(
     built, as the authoritative builder does; the round trip through the file
     is what makes the rebuilt individual panel byte-identical to the certified
     one. ``through`` stops at a round (see :func:`round_files`); a ``horizon``
-    other than ``"1Y"`` suffixes both file names (``flat_panel_2Y.csv``). Other
+    other than ``"1Y"`` suffixes both file names (``flat_panel_2Y.csv``), and so does ``block_tag`` when ``block``
+    reads another variable (``individual_panel_core.csv``). Other
     keyword arguments go to :func:`individual_panel`.
     """
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    suffix = "" if horizon == "1Y" else f"_{horizon}"
-    flat = flat_panel(read_rounds(rounds_dir, through, horizon))
+    suffix = ("" if horizon == "1Y" else f"_{horizon}") + (f"_{block_tag}" if block_tag else "")
+    if block is not None and not block_tag:
+        raise ValueError("a block other than the HICP block needs a block_tag, so its files do not overwrite the headline panel")
+    flat = flat_panel(read_rounds(rounds_dir, through, horizon, block))
     flat_path = out / f"flat_panel{suffix}.csv"
     flat.to_csv(flat_path, index=False)
     flat = pd.read_csv(flat_path)

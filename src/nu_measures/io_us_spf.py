@@ -28,7 +28,8 @@ import pandas as pd
 
 from . import conventions as cv
 
-__all__ = ["MIDPOINTS", "BIN_WIDTHS", "EDGES_CORE", "read_sheet", "densities", "quartiles", "panel", "round_aggregates"]
+__all__ = ["MIDPOINTS", "BIN_WIDTHS", "EDGES_CORE", "read_sheet", "densities", "quartiles", "panel", "round_aggregates",
+           "normal_fit"]
 
 #: Bin midpoints of the next-year block, highest bin first, by question and grid.
 MIDPOINTS: dict[str, np.ndarray] = {
@@ -183,3 +184,45 @@ def quartiles(path: str | Path, sheet: str, block: str = "next", total_bounds: t
     key = d.assign(Date=pd.to_datetime(dict(year=d["YEAR"], month=d["QUARTER"] * 3 - 2, day=1)))[["Date", "ID"]]
     key = key.assign(Q1=q1, Q2=q2, Q3=q3, Bowley=bow).sort_values(["Date", "ID"]).reset_index(drop=True)
     return out.merge(key, on=["Date", "ID"], how="left")
+
+
+def normal_fit(probs: np.ndarray, edges: np.ndarray, min_interior: int = 2) -> tuple[np.ndarray, np.ndarray]:
+    """Mean and variance of a normal fitted to each histogram, with open tails left free.
+
+    ``probs`` holds one histogram per row, bins in **ascending** order, each row
+    summing to one; ``edges`` holds the ``k - 1`` interior bin edges, ascending.
+    The first and last bins may be open ("below 0", "4.0 or more"): the fit
+    minimizes the squared distance between the normal's CDF and the histogram's
+    cumulative probabilities at the interior edges only (Giordani and Soderlind
+    2003), so an open bin states only how much probability lies beyond its edge
+    and the tail is not placed at an arbitrary midpoint. Where much of the mass sits
+    in an open bin, a histogram's own variance is capped and falls as the mean
+    nears the edge; the fitted variance is not.
+
+    A fit is returned only when at least ``min_interior`` cumulative probabilities
+    lie strictly inside (0, 1), that is, when the histogram fills at least three
+    bins: with fewer, a normal's scale is not identified. Other rows are NaN.
+    Added 2026-12-01 for the US GDP-deflator densities, whose top bin is open at
+    4 per cent from 2014 (*Tolerable Inflation, Intolerable Uncertainty*, Figure 2).
+    """
+    from scipy.optimize import least_squares
+    from scipy.stats import norm
+
+    probs = np.atleast_2d(np.asarray(probs, dtype=float))
+    edges = np.asarray(edges, dtype=float)
+    if probs.shape[1] != len(edges) + 1:
+        raise ValueError("a histogram has one bin more than it has interior edges")
+    centre = np.concatenate([[edges[0] - 0.5 * (edges[1] - edges[0])], 0.5 * (edges[1:] + edges[:-1]),
+                             [edges[-1] + 0.5 * (edges[-1] - edges[-2])]])
+    mu = np.full(len(probs), np.nan)
+    var = np.full(len(probs), np.nan)
+    for i, p in enumerate(probs):
+        cum = np.cumsum(p)[:-1]
+        if ((cum > 1e-6) & (cum < 1 - 1e-6)).sum() < min_interior:
+            continue
+        m0 = float(p @ centre)
+        s0 = max(float(np.sqrt(p @ (centre - m0) ** 2)), 0.1)
+        fit = least_squares(lambda th, c=cum: norm.cdf((edges - th[0]) / np.exp(th[1])) - c, x0=[m0, np.log(s0)],
+                            bounds=([edges[0] - 10.0, np.log(0.05)], [edges[-1] + 10.0, np.log(5.0)]))
+        mu[i], var[i] = fit.x[0], float(np.exp(2.0 * fit.x[1]))
+    return mu, var
