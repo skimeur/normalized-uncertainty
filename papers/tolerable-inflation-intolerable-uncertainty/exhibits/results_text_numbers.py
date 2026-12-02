@@ -28,6 +28,7 @@ D. Section 4.4, the euro-area order of magnitude: the purged measure
 E. Section 2, Remark "What the data measure": US forecasters' uncertainty is not
    convex in expected inflation in 1968Q4--1979Q3, where the lottery is active
    (the quadratic term of Figure 2's specification, not positive).
+   No longer printed: the sentence was cut from the Remark on 2 December 2026; kept as a check.
 G. Section 3.5, the horizons: stacking the one-, two- and five-year equations on
    the common rounds (Driscoll-Kraay over rounds, 4 lags), the two- and five-year
    upper arms are 0.47 [0.29, 0.65] and 0.23 [0.13, 0.33] times the one-year arm;

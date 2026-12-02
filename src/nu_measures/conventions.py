@@ -142,6 +142,7 @@ PUBLISHED_INPUT_MD5: dict = {
     "nyfed/apr-2026-data.xlsx": "48d966d3a2c3483b84d4bc1daf183742",
     "crosscountry/barlee_long.csv": "5cc176fc766806746d5adb1db787b161",
     "crosscountry/gmd_2025_12_subset.parquet": "f1c33d2ac041f0188e3f4deaf771b081",
+    "crosscountry/CBIData_Romelli_2025.csv": "fdf685cf030a22f27f539c9b818c4dfc",  # cbidata.org, 18 November 2026 (Appendix G)
 }
 
 

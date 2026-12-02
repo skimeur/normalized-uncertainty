@@ -27,6 +27,7 @@ epu/All_Country_Data.xlsx                     Economic Policy Uncertainty, count
 nyfed/<instance>-data.xlsx                    NY Fed survey workbooks: sep-2023, apr-may-2024, sep-2024, jul-2025, apr-2026
 crosscountry/barlee_long.csv                  Barro–Lee data set, long form (SHCODE, year, the block variables; ISO3 crosswalk)
 crosscountry/gmd*.parquet | gmd*.csv          Global Macro Database (columns ISO3, year, infl)
+crosscountry/CBIData_Romelli_2025.csv         central-bank independence index, Romelli (columns iso_a3, year, cbie_index)
 derived/                                      what the library builds (the panels, the series); never committed
 ```
 
@@ -105,6 +106,10 @@ Two annual series for the euro-area order of magnitude of Section 4.4 (`results_
 
 The cross-country growth regressions of the second paper. The Barro–Lee data set (the 1994 distribution, one row per country and year with the five-year block variables replicated down the rows, the `SHCODE` country code, and the ISO3 crosswalk either in the file or in `barlee_selected_x_gmd_1960_1990.csv` beside it) supplies Barro's regressors; the [Global Macro Database](https://www.globalmacrodata.com/) (Müller et al., 2025; only `ISO3`, `year` and `infl` are read) supplies the inflation moments. Both are public research datasets with their own citation requirements — cite them where you use them. The script writes the panel it builds to `derived/crosscountry_panel.csv` and reads it back when the Barro–Lee source is absent.
 
+### Central-bank independence index (December 2026 version)
+
+The event study of the TIIU Appendix G (`results_cbie_event.py`). The index of Romelli (2022, *Economic Policy* 37(112)), in its 2025 update, downloaded as `CBIData_Romelli_2025.csv` from [cbidata.org](https://cbidata.org/); only `iso_a3`, `year` and `cbie_index` are read (the euro-area row `ECB` is skipped). Inflation comes from the Global Macro Database file above. A public research dataset with its own citation requirement: cite Romelli (2022) where you use it.
+
 ## The extent the published exhibits use
 
 The exhibits of both papers were produced from the downloads below. The loaders of `nu_measures.exhibit` stop every source at the observation in the middle column (`nu_measures.conventions.PUBLISHED_EXTENT`), so a later download — which will hold more rounds, days and months — reproduces the published numbers; pass `published=False` to a loader to read everything. What no pin can undo is a provider's revision of past values (national accounts, a re-estimated policy-uncertainty index, a rebased price index): with a later vintage those can move the last digits.
@@ -127,6 +132,7 @@ The exhibits of both papers were produced from the downloads below. The loaders 
 | NY Fed survey workbooks | the five instances listed above | as published |
 | Global Macro Database | release 2025_12 | — |
 | Barro–Lee | the 1994 distribution | — |
+| Romelli CBI index | 2023 (2025 update) | 18 November 2026 |
 
 ## Vintages and comparability
 

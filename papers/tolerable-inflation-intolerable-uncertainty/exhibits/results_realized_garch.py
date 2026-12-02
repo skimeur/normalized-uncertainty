@@ -7,7 +7,7 @@ writes no exhibit: it recomputes the realized-inflation GARCH numbers the text q
 asserts them.
 
 "On monthly inflation, a GARCH whose variance moves with the predictable part of the gap gives
-the same answer: the upper term is 7.97 (likelihood ratio 13.0, p = 0.0002), the lower one 0.11
+the same answer: the upper term is about 8.0 (likelihood ratio 13.0, p = 0.0002), the lower one 0.11
 (likelihood ratio 0.14)", and "with oil in the GARCH the upper term falls to about 4.7 but stays
 significant (likelihood ratio 13.0) and one-sided".
 
@@ -93,7 +93,7 @@ def main() -> None:
            f"delta- {b['delta_minus']:.3f} (LR {b['LR_delta_minus']:.2f}, p {b['p_delta_minus']:.3f}); llf {b['llf']:.2f}")
     ex.say(f"with oil (n {o['n']}): delta+ {o['delta_plus']:.3f} (LR {o['LR']:.2f}, p {o['p']:.4f}); llf {o['llf']:.2f}")
     # The likelihood is almost flat along delta+ near its maximum: the original optimizer stopped at 7.967 and this
-    # one at about 7.96, at the same log-likelihood (-717.73) and the same test (LR 13.02). The text prints 7.97.
+    # one at about 7.95, at the same log-likelihood (-717.73) and the same test (LR 13.02). The text prints about 8.0.
     assert abs(b["delta_plus"] - 7.967) < 0.02 and abs(b["llf"] + 717.73) < 0.01, b
     assert (round(b["LR_delta_plus"], 1), round(b["p_delta_plus"], 4)) == (13.0, 0.0002), b
     assert (round(b["delta_minus"], 2), round(b["LR_delta_minus"], 2)) == (0.11, 0.14), b
